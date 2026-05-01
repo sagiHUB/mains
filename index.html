@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390">
+<title>Miru – Mains Screen</title>
+<style>
+  :root {
+    --navy: #0D1B2A; --mid: #1D3557; --accent: #E63946;
+    --teal: #2EC4B6; --gold: #F4A261; --cream: #F8F4EF;
+    --muted: #6B7A8D; --card: #FFFFFF; --border: #E8EDF3;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:390px; min-height:844px; background:var(--cream);
+         font-family:'DM Sans',Arial,sans-serif; color:var(--navy); }
+
+  .status-bar { background:var(--navy); height:44px; display:flex;
+    align-items:center; justify-content:space-between;
+    padding:0 20px; color:white; font-size:12px; font-weight:600; }
+  .status-bar .time { font-size:15px; font-weight:700; }
+
+  .header { background:var(--navy); padding:16px 20px 20px; position:relative; }
+  .header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .restaurant-name { font-size:22px; font-weight:700; color:white; }
+  .restaurant-tag { font-size:10px; color:var(--teal); letter-spacing:2px;
+    text-transform:uppercase; font-weight:600; }
+  .table-chip { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2);
+    border-radius:20px; padding:5px 12px; font-size:12px; color:white; }
+
+  .course-nav { display:flex; background:var(--mid); padding:0 20px; }
+  .course-tab { flex:1; text-align:center; padding:12px 0; font-size:12px;
+    font-weight:500; color:rgba(255,255,255,0.5); text-transform:uppercase;
+    letter-spacing:0.5px; position:relative; }
+  .course-tab.active { color:white; font-weight:700; }
+  .course-tab.active::after { content:''; position:absolute; bottom:0;
+    left:20%; right:20%; height:3px; background:var(--accent); border-radius:3px 3px 0 0; }
+  .course-tab.done { color:var(--teal); }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap { background:var(--mid); padding:0 20px 12px; }
+  .progress-track { height:4px; background:rgba(255,255,255,0.12); border-radius:4px; overflow:hidden; }
+  .progress-fill { height:100%; width:50%; background:var(--teal); border-radius:4px; }
+  .progress-label { display:flex; justify-content:space-between; margin-top:6px;
+    font-size:10px; color:rgba(255,255,255,0.5); }
+  .progress-label .done-text { color:var(--teal); font-weight:700; }
+
+  /* BACK NAVIGATION LINK */
+  .back-nav { padding:10px 16px 6px; }
+  .back-btn { color:var(--accent); font-size:12px; font-weight:600; }
+
+  /* AI CROSS-COURSE PAIRING CARD */
+  .ai-cross { margin:14px 16px 8px; background:linear-gradient(135deg,#1A3A2E,#1F4D3A);
+    border-radius:14px; padding:13px 15px; display:flex;
+    align-items:flex-start; gap:11px; border:1px solid rgba(46,196,182,0.25); }
+  .ai-icon { width:36px; height:36px; background:var(--teal); border-radius:10px;
+    display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .ai-label { font-size:10px; color:var(--teal); font-weight:700;
+    text-transform:uppercase; letter-spacing:1.5px; }
+  .ai-text { font-size:12px; color:rgba(255,255,255,0.9); margin-top:3px; line-height:1.4; }
+  /* Opt-in / Opt-out buttons — explicit user consent for AI */
+  .ai-opt { margin-top:8px; display:flex; gap:8px; }
+  .ai-opt-btn { font-size:10px; font-weight:700; padding:4px 10px;
+    border-radius:6px; }
+  .ai-opt-btn.yes { background:var(--teal); color:white; }
+  .ai-opt-btn.no { background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.7); }
+
+  .filter-row { display:flex; gap:8px; padding:10px 16px; overflow-x:auto; scrollbar-width:none; }
+  .filter-chip { flex-shrink:0; background:white; border:1.5px solid var(--border);
+    border-radius:20px; padding:6px 13px; font-size:11.5px;
+    font-weight:500; color:var(--muted); white-space:nowrap; }
+  .filter-chip.active { background:var(--navy); border-color:var(--navy); color:white; }
+  .filter-chip.veg { border-color:#4CAF50; color:#2E7D32; }
+
+  .section-label { padding:4px 16px 10px; font-size:11px; text-transform:uppercase;
+    letter-spacing:2px; color:var(--muted); font-weight:600; }
+
+  /* FEATURED CHEF'S PICK CARD */
+  .featured-card { margin:0 16px 14px; background:var(--card); border-radius:18px;
+    overflow:hidden; box-shadow:0 2px 16px rgba(13,27,42,0.08); border:1.5px solid var(--border); }
+  .featured-img { height:110px; background:linear-gradient(135deg,#2D1B00,#5C3A1E);
+    display:flex; align-items:center; justify-content:center;
+    font-size:52px; position:relative; }
+  .featured-ribbon { position:absolute; top:10px; left:0; background:var(--gold);
+    color:var(--navy); font-size:9px; font-weight:800;
+    padding:4px 12px 4px 10px; border-radius:0 6px 6px 0; text-transform:uppercase; }
+  .featured-body { padding:14px 14px 12px; }
+  .featured-name { font-size:18px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+  .featured-desc { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:10px; }
+  .featured-footer { display:flex; align-items:center; justify-content:space-between; }
+  .price-big { font-size:20px; font-weight:700; color:var(--navy); }
+  .add-btn-lg { background:var(--accent); color:white; border-radius:12px;
+    padding:10px 20px; font-size:14px; font-weight:700; }
+
+  /* STANDARD MENU ITEM CARD */
+  .menu-item { margin:0 16px 12px; background:var(--card); border-radius:16px;
+    overflow:hidden; box-shadow:0 2px 12px rgba(13,27,42,0.06);
+    border:1.5px solid var(--border); display:flex; }
+  .menu-item.selected { border-color:var(--accent); }
+  .menu-item.ai-pick { border-color:var(--teal); }
+  .item-img-block { width:90px; background:#E8EDF3; display:flex;
+    align-items:center; justify-content:center; font-size:36px;
+    flex-shrink:0; position:relative; }
+  .ai-badge { position:absolute; top:6px; left:6px; background:var(--teal);
+    color:white; font-size:8px; font-weight:700; padding:2px 5px;
+    border-radius:4px; text-transform:uppercase; }
+  .selected-badge { position:absolute; top:6px; left:6px; background:var(--accent);
+    color:white; font-size:9px; font-weight:700; padding:2px 5px; border-radius:4px; }
+  .item-info { flex:1; padding:11px 12px 10px; }
+  .item-name { font-size:14.5px; font-weight:600; color:var(--navy); margin-bottom:3px; }
+  .item-desc { font-size:11px; color:var(--muted); line-height:1.4; margin-bottom:7px; }
+  .item-footer { display:flex; align-items:center; justify-content:space-between; }
+  .item-price { font-size:15px; font-weight:700; color:var(--navy); }
+  .allergen-row { display:flex; gap:4px; margin-top:4px; }
+  .allergen { background:#FFF3E0; border:1px solid #FFCC80; border-radius:4px;
+    font-size:9px; font-weight:600; color:#E65100; padding:2px 5px; }
+  .allergen.gf { background:#E8F5E9; border-color:#A5D6A7; color:#2E7D32; }
+  .add-btn { width:30px; height:30px; background:var(--accent); border-radius:8px;
+    display:flex; align-items:center; justify-content:center; color:white; font-size:20px; }
+  .qty-control { display:flex; align-items:center; gap:8px; background:#F0F4F8;
+    border-radius:8px; padding:4px 8px; }
+  .qty-control span { font-size:13px; font-weight:700; color:var(--navy); }
+  .qty-btn { font-size:16px; color:var(--accent); font-weight:700; }
+
+  .text-size-ctrl { position:absolute; top:12px; right:14px; display:flex; gap:4px; }
+  .ts-btn { width:28px; height:28px; background:rgba(255,255,255,0.15);
+    border-radius:6px; display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:white; font-weight:700; }
+
+  .order-bar { position:sticky; bottom:0; background:var(--navy); padding:14px 20px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-top:1px solid rgba(255,255,255,0.1); }
+  .order-summary { color:white; }
+  .order-count { font-size:12px; color:rgba(255,255,255,0.6); }
+  .order-total { font-size:18px; font-weight:700; color:white; margin-top:2px; }
+  .next-btn { background:var(--accent); color:white; border-radius:12px;
+    padding:12px 24px; font-size:14px; font-weight:700;
+    display:flex; align-items:center; gap:6px; }
+</style>
+</head>
+<body>
+
+<div class="status-bar">
+  <span class="time">9:46</span>
+  <span>⚡ 📶 🔋</span>
+</div>
+
+<div class="header">
+  <div class="text-size-ctrl">
+    <div class="ts-btn">A-</div>
+    <div class="ts-btn">A+</div>
+  </div>
+  <div class="header-top">
+    <div>
+      <div class="restaurant-name">Miru</div>
+      <div class="restaurant-tag">Modern Japanese-Australian</div>
+    </div>
+    <div class="table-chip">Table 12</div>
+  </div>
+</div>
+
+<!-- COURSE NAV: Entrée done, Mains active -->
+<div class="course-nav">
+  <div class="course-tab done">✓ Entrée</div>
+  <div class="course-tab active">Mains</div>
+  <div class="course-tab">Dessert</div>
+</div>
+
+<!-- PROGRESS INDICATOR -->
+<div class="progress-bar-wrap">
+  <div class="progress-track"><div class="progress-fill"></div></div>
+  <div class="progress-label">
+    <span class="done-text">Entrée complete (2 dishes)</span>
+    <span>Step 2 of 3</span>
+  </div>
+</div>
+
+<!-- BACK TO ENTRÉE NAVIGATION -->
+<div class="back-nav">
+  <div class="back-btn">← Back to Entrée</div>
+</div>
+
+<!-- AI CROSS-COURSE PAIRING (explicit opt-in / opt-out) -->
+<div class="ai-cross">
+  <div class="ai-icon">✦</div>
+  <div>
+    <div class="ai-label">AI Cross-Course Pairing — Your Choice</div>
+    <div class="ai-text">You chose Wagyu Tataki for entrée. The AI suggests
+      <strong style="color:#2EC4B6;">Black Pepper Wagyu</strong> pairs well for mains.</div>
+    <div class="ai-opt">
+      <div class="ai-opt-btn yes">Yes, suggest for me</div>
+      <div class="ai-opt-btn no">No, I'll choose myself</div>
+    </div>
+  </div>
+</div>
+
+<!-- DIETARY FILTERS -->
+<div class="filter-row">
+  <div class="filter-chip active">All</div>
+  <div class="filter-chip veg">🌿 Vegetarian</div>
+  <div class="filter-chip">🌾 Gluten-Free</div>
+  <div class="filter-chip">🔥 Chef's Pick</div>
+</div>
+
+<!-- FEATURED CHEF'S PICK CARD -->
+<div class="section-label">Tonight's Feature — Chef's Selection</div>
+<div class="featured-card">
+  <div class="featured-img">
+    <div class="featured-ribbon">🏆 Chef's Pick</div>
+    🥩
+  </div>
+  <div class="featured-body">
+    <div class="featured-name">Black Pepper Wagyu Sirloin</div>
+    <div class="featured-desc">350g A5 wagyu, house black pepper jus,
+      miso-glazed broccolini, crispy garlic potato</div>
+    <div class="featured-footer">
+      <div>
+        <div class="price-big">$68</div>
+        <div class="allergen-row">
+          <span class="allergen gf">GF</span>
+          <span class="allergen">SOY</span>
+        </div>
+      </div>
+      <div class="add-btn-lg">Add +</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-label">All Mains — 8 items</div>
+
+<!-- MENU ITEMS -->
+<div class="menu-item ai-pick">
+  <div class="item-img-block" style="background:#E8F5F5;">
+    <div class="ai-badge">AI Pick</div>
+    🐟
+  </div>
+  <div class="item-info">
+    <div class="item-name">Barramundi Misoyaki</div>
+    <div class="item-desc">Miso-glazed barramundi, dashi broth, enoki, toasted sesame rice</div>
+    <div class="item-footer">
+      <div>
+        <div class="item-price">$42</div>
+        <div class="allergen-row">
+          <span class="allergen gf">GF</span>
+          <span class="allergen">SOY</span>
+          <span class="allergen">FISH</span>
+        </div>
+      </div>
+      <div class="add-btn">+</div>
+    </div>
+  </div>
+</div>
+
+<div class="menu-item selected">
+  <div class="item-img-block" style="background:#FFF0F0;">
+    <div class="selected-badge">✓ ×1</div>
+    🍜
+  </div>
+  <div class="item-info">
+    <div class="item-name">Truffle Ramen</div>
+    <div class="item-desc">House tonkotsu broth, black truffle, soft-boiled egg, chashu pork, nori</div>
+    <div class="item-footer">
+      <div>
+        <div class="item-price">$36</div>
+        <div class="allergen-row">
+          <span class="allergen">GLUTEN</span>
+          <span class="allergen">EGG</span>
+        </div>
+      </div>
+      <div class="qty-control">
+        <span class="qty-btn">−</span><span>1</span><span class="qty-btn">+</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY ORDER BAR -->
+<div class="order-bar">
+  <div class="order-summary">
+    <div class="order-count">3 items total</div>
+    <div class="order-total">$84.00</div>
+  </div>
+  <div class="next-btn">Next: Dessert →</div>
+</div>
+
+</body>
+</html>
